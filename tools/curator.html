@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Curador · Una cosita llamada amor</title>
+    <style>
+      :root {
+        --bg: #141414;
+        --surface: #1d1d1d;
+        --surface-2: #272727;
+        --red: #e50914;
+        --green: #46d369;
+        --amber: #f59e0b;
+        --text: #ffffff;
+        --muted: #a3a3a3;
+        --border: rgba(255, 255, 255, 0.14);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        border: none;
+        background: none;
+      }
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: rgba(20, 20, 20, 0.96);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border);
+        padding: 0.9rem 1.5rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        font-weight: 700;
+      }
+      .brand-n {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 4px;
+        background: var(--red);
+        font-weight: 800;
+      }
+      .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .tab {
+        padding: 0.45rem 0.9rem;
+        border-radius: 999px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        font-size: 0.9rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+      }
+      .tab.is-active {
+        background: var(--red);
+        border-color: var(--red);
+      }
+      .tab-badge {
+        background: rgba(0, 0, 0, 0.35);
+        padding: 0.1rem 0.45rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+      }
+      .save-status {
+        font-size: 0.85rem;
+        color: var(--green);
+      }
+      .toolbar {
+        padding: 0.9rem 1.5rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.85rem;
+        border-bottom: 1px solid var(--border);
+        background: var(--surface);
+      }
+      .filter-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .pill-btn {
+        padding: 0.38rem 0.85rem;
+        border-radius: 999px;
+        background: var(--surface-2);
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      .pill-btn.is-active {
+        background: #fff;
+        color: #000;
+        font-weight: 600;
+      }
+      .toggle-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-size: 0.85rem;
+        color: var(--muted);
+        cursor: pointer;
+      }
+      .summary-bar {
+        font-size: 0.85rem;
+        color: var(--muted);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+      .grid {
+        padding: 1.25rem 1.5rem 2.5rem;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 0.9rem;
+      }
+      .tile {
+        position: relative;
+        border-radius: 8px;
+        overflow: hidden;
+        background: var(--surface);
+        border: 2px solid transparent;
+        display: flex;
+        flex-direction: column;
+        transition: transform 140ms ease, border-color 140ms ease;
+      }
+      .tile.is-selected {
+        border-color: var(--green);
+      }
+      .tile__media {
+        position: relative;
+        aspect-ratio: 4 / 3;
+        background: #0d0d0d;
+        cursor: pointer;
+      }
+      .tile__media img,
+      .tile__media video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .tile__check {
+        position: absolute;
+        top: 0.5rem;
+        left: 0.5rem;
+        padding: 0.22rem 0.55rem;
+        border-radius: 999px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        background: rgba(0, 0, 0, 0.75);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+      }
+      .tile.is-selected .tile__check {
+        background: var(--green);
+        color: #000;
+        border-color: var(--green);
+      }
+      .tile__kind {
+        position: absolute;
+        top: 0.5rem;
+        right: 0.5rem;
+        padding: 0.18rem 0.45rem;
+        border-radius: 4px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        background: rgba(0, 0, 0, 0.78);
+      }
+      .tile__footer {
+        padding: 0.55rem 0.65rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+      }
+      .tile__date {
+        font-size: 0.76rem;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .tile__actions {
+        display: flex;
+        gap: 0.35rem;
+      }
+      .mini-btn {
+        flex: 1;
+        padding: 0.3rem 0.4rem;
+        border-radius: 4px;
+        background: var(--surface-2);
+        font-size: 0.74rem;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .mini-btn:hover {
+        color: #fff;
+        background: #363636;
+      }
+      .mini-btn.is-thumb {
+        background: var(--amber);
+        color: #000;
+      }
+      .mini-btn.is-hero {
+        background: var(--red);
+        color: #fff;
+      }
+      .load-more-wrap {
+        text-align: center;
+        padding-bottom: 3rem;
+      }
+      .load-more-btn {
+        padding: 0.75rem 1.8rem;
+        border-radius: 6px;
+        background: var(--red);
+        font-weight: 600;
+      }
+      .lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background: rgba(0, 0, 0, 0.92);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+      }
+      .lightbox__media {
+        max-width: 90vw;
+        max-height: 75vh;
+        border-radius: 8px;
+      }
+      .lightbox__bar {
+        margin-top: 1rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem;
+      }
+      .lightbox__btn {
+        padding: 0.55rem 1rem;
+        border-radius: 6px;
+        background: var(--surface-2);
+        font-weight: 600;
+      }
+      .lightbox__btn.is-primary {
+        background: var(--green);
+        color: #000;
+      }
+      .empty-state {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 3rem 1rem;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-n">N</span>
+        <span>Curador · Una cosita llamada amor</span>
+      </div>
+      <div class="tabs" id="year-tabs"></div>
+      <div class="save-status" id="save-status">Cargando...</div>
+    </header>
+
+    <div class="toolbar">
+      <div class="filter-group" id="filter-buttons">
+        <button type="button" class="pill-btn is-active" data-filter="all">Todas</button>
+        <button type="button" class="pill-btn" data-filter="image">Fotos</button>
+        <button type="button" class="pill-btn" data-filter="video">Videos</button>
+        <button type="button" class="pill-btn" data-filter="selected">Solo seleccionadas</button>
+        <label class="toggle-label">
+          <input type="checkbox" id="show-hidden-toggle" />
+          <span>Mostrar capturas y Facebook</span>
+        </label>
+      </div>
+      <div class="summary-bar" id="summary-bar"></div>
+    </div>
+
+    <main class="grid" id="media-grid"></main>
+    <div class="load-more-wrap" id="load-more-wrap"></div>
+    <div id="lightbox-root"></div>
+
+    <script type="module">
+      const BATCH_SIZE = 80;
+      const state = {
+        index: null,
+        selection: null,
+        activeYear: '2022',
+        filter: 'all',
+        showHidden: false,
+        visibleCount: BATCH_SIZE,
+        lightboxIndex: -1,
+      };
+
+      const yearTabsEl = document.getElementById('year-tabs');
+      const saveStatusEl = document.getElementById('save-status');
+      const summaryBarEl = document.getElementById('summary-bar');
+      const gridEl = document.getElementById('media-grid');
+      const loadMoreEl = document.getElementById('load-more-wrap');
+      const lightboxRoot = document.getElementById('lightbox-root');
+
+      async function persistSelection() {
+        saveStatusEl.textContent = 'Guardando...';
+        const res = await fetch('/api/selection', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state.selection),
+        });
+        if (res.ok) {
+          state.selection = await res.json();
+          saveStatusEl.textContent = 'Guardado automático';
+        } else {
+          saveStatusEl.textContent = 'Error al guardar';
+        }
+      }
+
+      function getFilteredItems() {
+        if (!state.index) return [];
+        const items = state.index.itemsByYear[state.activeYear] || [];
+        const selectedSet = new Set(state.selection.episodes[state.activeYear] || []);
+        return items.filter((item) => {
+          if (!state.showHidden && item.hidden && !selectedSet.has(item.id)) return false;
+          if (state.filter === 'image' && item.kind !== 'image') return false;
+          if (state.filter === 'video' && item.kind !== 'video') return false;
+          if (state.filter === 'selected' && !selectedSet.has(item.id)) return false;
+          return true;
+        });
+      }
+
+      function toggleSelected(itemId) {
+        const list = state.selection.episodes[state.activeYear] || [];
+        const idx = list.indexOf(itemId);
+        if (idx >= 0) {
+          list.splice(idx, 1);
+        } else {
+          list.push(itemId);
+        }
+        state.selection.episodes[state.activeYear] = list;
+        persistSelection();
+        render();
+      }
+
+      function setThumbnail(itemId) {
+        state.selection.thumbnails[state.activeYear] =
+          state.selection.thumbnails[state.activeYear] === itemId ? null : itemId;
+        persistSelection();
+        render();
+      }
+
+      function setHero(itemId) {
+        state.selection.heroImage = state.selection.heroImage === itemId ? null : itemId;
+        persistSelection();
+        render();
+      }
+
+      function renderTabs() {
+        yearTabsEl.innerHTML = state.index.years
+          .map((year) => {
+            const count = (state.selection.episodes[year] || []).length;
+            const activeClass = year === state.activeYear ? 'is-active' : '';
+            return `
+              <button type="button" class="tab ${activeClass}" data-year="${year}">
+                <span>${year}</span>
+                <span class="tab-badge">${count}</span>
+              </button>
+            `;
+          })
+          .join('');
+
+        yearTabsEl.querySelectorAll('[data-year]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activeYear = btn.dataset.year;
+            state.visibleCount = BATCH_SIZE;
+            render();
+          });
+        });
+      }
+
+      function renderSummary(filtered) {
+        const st = state.index.stats[state.activeYear];
+        const selCount = (state.selection.episodes[state.activeYear] || []).length;
+        const thumb = state.selection.thumbnails[state.activeYear] ? 'Definida' : 'Pendiente';
+        const hero = state.selection.heroImage ? 'Definida' : 'Pendiente';
+        const aprilNote =
+          state.activeYear === '2022' && st.excludedBeforeApril2022 > 0
+            ? ` · Excluidos antes de abril 2022: ${st.excludedBeforeApril2022}`
+            : '';
+
+        summaryBarEl.innerHTML = `
+          <span>Mostrando ${filtered.length} de ${st.total}${aprilNote}</span>
+          <span>Seleccionados (${state.activeYear}): <strong>${selCount}</strong></span>
+          <span>Miniatura ${state.activeYear}: <strong>${thumb}</strong></span>
+          <span>Portada serie: <strong>${hero}</strong></span>
+        `;
+      }
+
+      function renderGrid(filtered) {
+        const selectedSet = new Set(state.selection.episodes[state.activeYear] || []);
+        const thumbId = state.selection.thumbnails[state.activeYear];
+        const heroId = state.selection.heroImage;
+        const slice = filtered.slice(0, state.visibleCount);
+
+        if (slice.length === 0) {
+          gridEl.innerHTML = `<div class="empty-state">No hay archivos que coincidan con este filtro.</div>`;
+          loadMoreEl.innerHTML = '';
+          return;
+        }
+
+        gridEl.innerHTML = slice
+          .map((item, idx) => {
+            const isSel = selectedSet.has(item.id);
+            const isThumb = thumbId === item.id;
+            const isHero = heroId === item.id;
+            const mediaHtml =
+              item.kind === 'video'
+                ? `<video src="${item.url}#t=0.5" preload="metadata" muted playsinline></video>`
+                : `<img src="${item.url}" alt="${item.filename}" loading="lazy" />`;
+
+            return `
+              <article class="tile ${isSel ? 'is-selected' : ''}">
+                <div class="tile__media" data-toggle="${item.id}">
+                  ${mediaHtml}
+                  <span class="tile__check">${isSel ? '✓ Incluida' : '+ Incluir'}</span>
+                  <span class="tile__kind">${item.kind === 'video' ? 'VIDEO' : 'FOTO'}</span>
+                </div>
+                <div class="tile__footer">
+                  <div class="tile__date" title="${item.filename}">${item.dateLabel}</div>
+                  <div class="tile__actions">
+                    <button type="button" class="mini-btn ${isThumb ? 'is-thumb' : ''}" data-thumb="${item.id}">
+                      ${isThumb ? '★ Miniatura' : 'Miniatura'}
+                    </button>
+                    <button type="button" class="mini-btn ${isHero ? 'is-hero' : ''}" data-hero="${item.id}">
+                      ${isHero ? '★ Portada' : 'Portada'}
+                    </button>
+                    <button type="button" class="mini-btn" data-view="${idx}">Ver</button>
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+
+        gridEl.querySelectorAll('[data-toggle]').forEach((el) => {
+          el.addEventListener('click', () => toggleSelected(el.dataset.toggle));
+        });
+        gridEl.querySelectorAll('[data-thumb]').forEach((el) => {
+          el.addEventListener('click', () => setThumbnail(el.dataset.thumb));
+        });
+        gridEl.querySelectorAll('[data-hero]').forEach((el) => {
+          el.addEventListener('click', () => setHero(el.dataset.hero));
+        });
+        gridEl.querySelectorAll('[data-view]').forEach((el) => {
+          el.addEventListener('click', () => {
+            state.lightboxIndex = Number(el.dataset.view);
+            renderLightbox(filtered);
+          });
+        });
+
+        if (filtered.length > state.visibleCount) {
+          loadMoreEl.innerHTML = `
+            <button type="button" class="load-more-btn" id="load-more-btn">
+              Cargar más (${filtered.length - state.visibleCount} restantes)
+            </button>
+          `;
+          document.getElementById('load-more-btn').addEventListener('click', () => {
+            state.visibleCount += BATCH_SIZE;
+            render();
+          });
+        } else {
+          loadMoreEl.innerHTML = '';
+        }
+      }
+
+      function renderLightbox(filtered) {
+        if (state.lightboxIndex < 0 || state.lightboxIndex >= filtered.length) {
+          lightboxRoot.innerHTML = '';
+          return;
+        }
+        const item = filtered[state.lightboxIndex];
+        const isSel = (state.selection.episodes[state.activeYear] || []).includes(item.id);
+        const mediaEl =
+          item.kind === 'video'
+            ? `<video class="lightbox__media" src="${item.url}" controls autoplay></video>`
+            : `<img class="lightbox__media" src="${item.url}" alt="${item.filename}" />`;
+
+        lightboxRoot.innerHTML = `
+          <div class="lightbox" id="lightbox-backdrop">
+            ${mediaEl}
+            <div class="lightbox__bar">
+              <button type="button" class="lightbox__btn" id="lb-prev">← Anterior</button>
+              <button type="button" class="lightbox__btn is-primary" id="lb-toggle">
+                ${isSel ? '✓ Incluida en el capítulo' : '+ Incluir en el capítulo'}
+              </button>
+              <button type="button" class="lightbox__btn" id="lb-next">Siguiente →</button>
+              <button type="button" class="lightbox__btn" id="lb-close">Cerrar (Esc)</button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('lb-prev').addEventListener('click', () => {
+          state.lightboxIndex = Math.max(0, state.lightboxIndex - 1);
+          renderLightbox(filtered);
+        });
+        document.getElementById('lb-next').addEventListener('click', () => {
+          state.lightboxIndex = Math.min(filtered.length - 1, state.lightboxIndex + 1);
+          renderLightbox(filtered);
+        });
+        document.getElementById('lb-toggle').addEventListener('click', () => {
+          toggleSelected(item.id);
+          renderLightbox(getFilteredItems());
+        });
+        document.getElementById('lb-close').addEventListener('click', () => {
+          state.lightboxIndex = -1;
+          renderLightbox(filtered);
+        });
+      }
+
+      function render() {
+        const filtered = getFilteredItems();
+        renderTabs();
+        renderSummary(filtered);
+        renderGrid(filtered);
+      }
+
+      document.getElementById('filter-buttons').addEventListener('click', (event) => {
+        const btn = event.target.closest('[data-filter]');
+        if (!btn) return;
+        state.filter = btn.dataset.filter;
+        state.visibleCount = BATCH_SIZE;
+        document.querySelectorAll('[data-filter]').forEach((el) => {
+          el.classList.toggle('is-active', el === btn);
+        });
+        render();
+      });
+
+      document.getElementById('show-hidden-toggle').addEventListener('change', (event) => {
+        state.showHidden = event.target.checked;
+        state.visibleCount = BATCH_SIZE;
+        render();
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (state.lightboxIndex < 0) return;
+        const filtered = getFilteredItems();
+        if (event.key === 'Escape') {
+          state.lightboxIndex = -1;
+          renderLightbox(filtered);
+        } else if (event.key === 'ArrowLeft') {
+          state.lightboxIndex = Math.max(0, state.lightboxIndex - 1);
+          renderLightbox(filtered);
+        } else if (event.key === 'ArrowRight') {
+          state.lightboxIndex = Math.min(filtered.length - 1, state.lightboxIndex + 1);
+          renderLightbox(filtered);
+        } else if (event.key === ' ') {
+          event.preventDefault();
+          const item = filtered[state.lightboxIndex];
+          if (item) {
+            toggleSelected(item.id);
+            renderLightbox(getFilteredItems());
+          }
+        }
+      });
+
+      const [indexRes, selectionRes] = await Promise.all([
+        fetch('/api/index'),
+        fetch('/api/selection'),
+      ]);
+      state.index = await indexRes.json();
+      state.selection = await selectionRes.json();
+      saveStatusEl.textContent = 'Listo para elegir';
+      render();
+    </script>
+  </body>
+</html>
