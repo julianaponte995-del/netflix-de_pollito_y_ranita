@@ -3,8 +3,8 @@ name: una-cosita-llamada-amor
 description: >-
   Guía completa y runbook del proyecto "Una cosita llamada amor" (Netflix de pareja para Pollito y Ranita):
   arquitectura web sin compilación, curación automática facial con OpenCV, compilación de capítulos HD con FFmpeg,
-  propósito y configuración de Cloudflare Workers Static Assets + Cloudflare Zero Trust Access (One-time PIN),
-  y procedimiento para agregar nuevos años (2027+).
+  propósito y configuración de Cloudflare Workers Static Assets + Cloudflare Zero Trust Access (One-time PIN y duración de sesión),
+  respaldo y restauración (GitHub privado + Google Drive), y procedimiento para agregar nuevos años (2027+).
 ---
 
 # Una cosita llamada amor — Guía del Proyecto y Despliegue
@@ -39,6 +39,8 @@ Cloudflare cumple dos funciones clave de forma gratuita y sin mantener la comput
    - Protege **todo el tráfico** (`Scope: All traffic`) antes de que el navegador descargue cualquier HTML, portada o video.
    - Usa el proveedor de identidad **`One-time PIN`** (código de 6 dígitos enviado al correo electrónico, sin requerir cuenta de Cloudflare).
    - Política **`Allow → Include → Emails`** restringida exclusivamente a los dos correos autorizados de la pareja.
+   - **Duración de sesión**: el máximo permitido por Cloudflare Access es **1 mes** (`720h`–`730h`; no permite sesiones indefinidas ni valores superiores en *Custom duration*). Debe configurarse en **1 month** tanto en la política/aplicación (**Access controls → Policies**) como en la duración global (**Access controls → Access settings → Global session duration**).
+   - **Persistencia en el navegador**: abrir el sitio siempre desde Chrome o Safari (idealmente agregado a la pantalla de inicio), evitando navegadores internos (como WhatsApp/Instagram) o modo incógnito, ya que eliminan la cookie al cerrar.
    - Capas adicionales: `robots.txt` (`Disallow: /`), `_headers` (`X-Robots-Tag: noindex, nofollow, noarchive`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`) y metadatos EXIF/GPS eliminados al recodificar las imágenes y videos.
 
 ## 3. Herramientas locales (`tools/`)
@@ -64,3 +66,31 @@ Cloudflare cumple dos funciones clave de forma gratuita y sin mantener la comput
    python tools/package_deploy.py
    ```
 6. En el panel de Cloudflare → **Workers & Pages** → `una-cosita-llamada-amor` → **New deployment** → arrastrar la carpeta `deploy/` → **Deploy**.
+
+## 5. Respaldo, restauración y migración de equipo
+
+El proyecto se respalda en dos ubicaciones complementarias (Cloudflare solo sirve los archivos en producción; no funciona como respaldo descargable y cada despliegue reemplaza el sitio completo):
+
+- **Código, portadas, scripts y documentación (GitHub privado)**:
+  - Repositorio: `https://github.com/julianaponte995-del/netflix-de_pollito_y_ranita` (rama `main`).
+  - Excluye por `.gitignore`: `media/`, `music/*.mp3`, `deploy/`, `tools/models/` y `__pycache__/`.
+- **Videos compilados y canciones (Google Drive personal)**:
+  - Carpetas `media/` (`cap-2022.mp4` a `cap-2026.mp4`) y `music/` (`2022.mp3` a `2026.mp3`).
+  - Las fotos originales de Google Takeout pueden borrarse del equipo local una vez compilados los capítulos; solo se necesitarían de nuevo si se desea cambiar la selección de fotos o portadas de años ya generados.
+
+### Cómo restaurar el proyecto en un equipo nuevo
+
+1. Clonar el repositorio privado:
+   ```bash
+   git clone https://github.com/julianaponte995-del/netflix-de_pollito_y_ranita.git
+   ```
+2. Copiar las carpetas `media/` y `music/` desde Google Drive personal a la raíz del proyecto.
+3. Si se va a desplegar, regenerar `deploy/` con:
+   ```bash
+   python tools/package_deploy.py
+   ```
+
+### Buenas prácticas en equipos compartidos o del trabajo
+
+- Configurar `user.name` y `user.email` únicamente a nivel de repositorio local (`git config user.name ...` sin `--global`).
+- Al terminar de usar el equipo, eliminar la carpeta local y remover la credencial `git:https://github.com` desde el **Administrador de credenciales de Windows** (*Credenciales de Windows*).
